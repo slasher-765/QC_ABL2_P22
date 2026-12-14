@@ -1,0 +1,561 @@
+\documentclass[11pt,a4paper]{article}
+
+% ─── Packages ────────────────────────────────────────────────────────────────
+\usepackage[a4paper, top=0.85in, bottom=0.85in, left=1.1in, right=1.1in, headheight=14pt]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tocloft}
+\usepackage{amsmath}
+\usepackage{graphicx} 
+% ─── Hyperref ────────────────────────────────────────────────────────────────
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdfborder={0 0 0}}
+
+% ─── Spacing ─────────────────────────────────────────────────────────────────
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% ─── Section Styles ──────────────────────────────────────────────────────────
+\titleformat{\section}{\normalfont\fontsize{13}{15}\bfseries}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\normalfont\fontsize{11}{13}\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+% ─── Header / Footer ─────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Grover Search with a Noisy Oracle}}
+\fancyhead[R]{\small\thepage}
+% \fancyfoot[C]{\small\textit{Parallel Computing Laboratory Report}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ─── List Settings ───────────────────────────────────────────────────────────
+\setlist[itemize]{leftmargin=1.4em, itemsep=1pt, topsep=3pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=1pt, topsep=3pt, parsep=0pt}
+
+% ─── Code Style ──────────────────────────────────────────────────────────────
+\definecolor{codebg}{rgb}{0.96,0.96,0.96}
+\definecolor{codeframe}{rgb}{0.75,0.75,0.75}
+\definecolor{keyword}{rgb}{0.0,0.0,0.55}
+\definecolor{comment}{rgb}{0.3,0.5,0.3}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{keyword}\bfseries,
+    commentstyle=\color{comment}\itshape,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codeframe},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=6pt,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b,
+    aboveskip=6pt,
+    belowskip=4pt,
+    language=Python
+}
+\lstset{style=pythonstyle}
+
+% ─── Table Column ────────────────────────────────────────────────────────────
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ─── TOC ─────────────────────────────────────────────────────────────────────
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsecnumwidth}{2.2em}
+\setlength{\cftsubsecnumwidth}{3em}
+
+% ─────────────────────────────────────────────────────────────────────────────
+% Edit the faculty name and student roster below before submission.
+\newcommand{\facultyname}{[Quantum Computing Faculty Name]}
+\newcommand{\reportfigure}[3]{%
+  \begin{center}\includegraphics[width=#1\linewidth]{images/#2}\captionof{figure}{#3}\end{center}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+{\large\bfseries SIDDAGANGA INSTITUTE OF TECHNOLOGY, TUMAKURU-572103\par}
+{\small\bfseries (An Autonomous Institute under Visvesvaraya Technological University, Belagavi)\par}
+\vspace{0.65cm}
+\includegraphics[width=4cm]{logo.jpg}\par
+\vspace{0.55cm}
+{\Large\bfseries ABL Activity -- 2 for Quantum Computing\par}
+{\normalsize (S7CSPE06)\par}
+\vspace{0.55cm}
+{\Large\bfseries\color{red!75!black} Grover Search with a Noisy Oracle:\par When Does Amplitude Amplification Stop Paying Off?\par}
+\vspace{0.4cm}
+{\large Project P22\par}
+\vspace{0.5cm}
+{\large Submitted in partial fulfillment of the requirements for VII Semester\par}
+{\large\bfseries BACHELOR OF ENGINEERING\par in\par COMPUTER SCIENCE \& ENGINEERING\par}
+\vspace{0.6cm}
+{\large\bfseries Submitted by\par}
+\vspace{0.35cm}
+\begin{tabular}{ll}
+\color{blue} Bharath B C & \color{blue} (1SI23CS029)\\
+\color{blue} Mohammed Saad & \color{blue} (1SI23CS112)\\
+\color{blue} P R Bharath & \color{blue} (1SI23CS123)\\
+\color{blue} Prakash Satish Sankapal & \color{blue} (1SI23CS135)\\
+\end{tabular}
+\vspace{0.85cm}
+\par under the guidance of\par
+{\large\bfseries \facultyname\par}
+Department of CSE\par SIT, Tumakuru-03\par
+\vfill
+{\small\bfseries DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING\par 2026--27\par}
+\end{titlepage}
+\thispagestyle{plain}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+Quantum computing offers a different approach to solving computational problems by using quantum states and quantum operations. Grover's search algorithm is an important example because it can find a marked element in an unstructured search space with fewer oracle queries than classical search under ideal conditions. However, quantum operations in practical systems are affected by unwanted errors, commonly referred to as quantum noise. These errors may reduce the success probability and limit the benefit of repeatedly applying the search algorithm.
+
+This activity studies the behaviour of Grover search for three to ten qubits in the presence of two types of oracle noise: depolarising noise and coherent over-rotation. The algorithm was implemented in Python using Qiskit and Qiskit Aer in Google Colab. The oracle and diffuser were decomposed into elementary gates, and noise was introduced after each controlled-NOT gate in the oracle. Different iteration counts and noise parameters were tested to determine the maximum success probability and the corresponding optimal iteration count.
+
+The experiment also compares the expected number of oracle queries with classical search to identify conditions under which the quantum advantage is lost. An additional optimization study uses Optuna to select promising iteration counts with a limited measurement budget, and compares its performance with two grid search methods. Statistical confidence intervals and simple curve fitting are used to support interpretation of the simulation results.
+
+A total of 128 experimental scenarios and 2,592 probability records were generated. For ten qubits, the ideal maximum success probability was 99.95\% at 25 iterations. With a depolarising noise parameter of 0.1\%, the best tested iteration count reduced to six and the maximum success probability became 2.84\%. The advantage over classical search without replacement disappeared between 0.3\% and 0.5\% noise in this configuration. Optuna reduced search measurement shots compared with exhaustive search but did not outperform the budget-matched grid method in average accuracy.
+
+The study demonstrates that the most suitable iteration count depends on the circuit size and the noise condition. It also highlights the importance of distinguishing theoretical query advantage from actual execution-time performance on quantum hardware.
+
+\textbf{Keywords:} Quantum computing, Grover search, amplitude amplification, quantum noise, Qiskit Aer, optimal iteration, Optuna.
+\clearpage
+\section{Introduction}
+Quantum computing is an emerging area of computing that uses principles of quantum mechanics to process information. Unlike conventional computers, quantum systems use qubits and quantum gates. These operations enable the use of superposition and interference, which are useful in certain computational problems.
+
+Searching is a common task in computer science. When data is unstructured and there is no information about the location of the required item, a classical algorithm generally needs to examine a considerable number of candidates. Grover's algorithm provides a quantum approach to the same type of problem. It increases the probability of finding the marked item using a process called amplitude amplification \cite{grover,amplification}.
+
+For example, ten qubits represent 1,024 possible basis states. Under ideal conditions, approximately 25 Grover iterations give a very high probability of finding one marked state. In comparison, random classical search with replacement needs 1,024 queries on average. These quantities describe oracle queries, not the actual time taken by a computer. The ideal mathematical result is well established \cite{boyer,zalka}.
+
+In practical quantum computing, operations are not perfectly reliable. Quantum gates may be affected by imperfect control, interactions with the environment, and other physical disturbances. Such errors may change the state produced by a quantum circuit. As a search circuit becomes longer, additional noisy operations can reduce the benefit of performing more iterations. Earlier work on noisy and faulty oracles motivates studying these limitations \cite{regev,shenvi}.
+
+\subsection{Motivation for the activity}
+The ideal Grover iteration count is often taught as a fixed mathematical result for a given search-space size. However, the ideal count may not be the most useful choice when errors occur in the oracle. A smaller number of iterations can sometimes provide a better probability than the ideal recommendation under the same noisy conditions.
+
+The present activity investigates this behaviour through simulation. It uses a fixed circuit construction and two specified noise models so that changes in probability can be studied systematically. The aim is not to build a physical quantum computer, but to understand the factors that determine the usefulness of amplitude amplification under imperfect operations.
+\clearpage
+\section{Objectives and Problem Statement}
+\subsection{Objectives}
+The main objective is to understand the effect of oracle noise on Grover's algorithm and identify a suitable stopping point for different search-space sizes. The specific objectives are:
+\begin{itemize}
+\item Implement Grover search for all qubit sizes from three to ten and verify the ideal simulation against the known theoretical probability.
+\item Construct multi-controlled phase oracles and decompose complex operations into elementary gates. Record the number of two-qubit CX gates required per iteration.
+\item Introduce depolarising noise and coherent over-rotation into the oracle and observe the change in the success probability.
+\item Identify the iteration count that produces the highest probability under each tested condition.
+\item Compare the expected number of quantum oracle queries with classical random search, with and without replacement.
+\item Evaluate whether Optuna can select useful iteration counts using fewer measurement shots than exhaustive grid search.
+\end{itemize}
+\subsection{Problem statement}
+Grover search increases the probability of finding a marked state by repeatedly applying an oracle and a diffuser. In an ideal system, the useful number of iterations depends on the search-space size. In a noisy system, each additional iteration also exposes the state to more imperfect gates. Consequently, increasing the iteration count may reduce, rather than improve, the success probability.
+
+\textbf{Input:} Number of qubits, marked binary state, noise type, noise strength and the range of Grover iteration counts.
+
+\textbf{Output:} Success probability curves, maximum success probability, optimal iteration counts, expected quantum search cost and comparison with classical search.
+
+\textbf{Scope:} The study uses a single marked state per qubit size and introduces errors only into the oracle CX operations. The remaining circuit operations are ideal. It compares simulation probabilities and expected query counts rather than execution times on physical quantum processors.
+
+The main question addressed by the activity is: at what iteration count does continuing amplitude amplification cease to improve the result, and under what noise conditions does the quantum search stop offering a query-count advantage?
+\clearpage
+\section{Background Concepts}
+\subsection{Classical bits and quantum bits}
+A bit is the basic unit of information in a classical computer and has a value of either 0 or 1. A qubit is the basic unit of quantum information. Before measurement, a qubit may be prepared in a superposition of the basis states 0 and 1. Measurement produces an ordinary binary result, with probabilities determined by the quantum state.
+
+When a system contains multiple qubits, the number of possible basis states grows exponentially. A system of three qubits has eight possible basis states, from 000 to 111. A system of ten qubits has 1,024 possible basis states. This does not mean that all answers can be read at once; measurement produces a single outcome. A quantum algorithm must manipulate the state to make useful answers more likely.
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+Qubits & Possible states & Qubits & Possible states\\\midrule
+3&8&7&128\\4&16&8&256\\5&32&9&512\\6&64&10&1,024\\\bottomrule
+\end{tabular}
+\captionof{table}{Search-space sizes used in the activity.}
+\end{center}
+\subsection{Superposition, amplitude and measurement}
+Superposition allows a quantum state to contain a combination of basis states. The contribution of each state is described by its amplitude. Amplitudes may be positive, negative or complex, whereas probabilities are always non-negative. The probability of observing a basis state is the squared magnitude of its amplitude.
+
+In an equal superposition of eight states, each state has a probability of 12.5\%. The signs and phases of the amplitudes influence how they combine during quantum operations. This property is known as quantum interference. Interference can strengthen some outcomes and weaken others, and is the principle used by Grover's diffuser.
+\subsection{Quantum gates}
+Quantum gates are operations that modify a quantum state. The gates used in this activity are summarized in Table~\ref{tab:gates}. Single-qubit operations prepare or modify individual qubits, while controlled operations act conditionally on other qubits.
+\begin{center}
+\begin{tabular}{p{2.4cm}p{10cm}}
+\toprule Gate & Purpose\\\midrule
+Hadamard (H)&Creates equal superposition when applied to an initial zero state.\\
+Pauli-X (X)&Flips the computational basis state between zero and one.\\
+Pauli-Z (Z)&Changes the phase of the state 1 without changing its individual probability.\\
+Controlled-X (CX)&Flips the target qubit when the control qubit is one.\\
+MCX&Extends the controlled-X operation to multiple control qubits.\\\bottomrule
+\end{tabular}
+\captionof{table}{Important gates in the Grover circuit.}\label{tab:gates}
+\end{center}
+\clearpage
+\section{Grover's Search Algorithm}
+Grover's algorithm is designed to search an unstructured space for a marked state. The algorithm uses two main operations: an oracle that marks the correct state and a diffuser that increases the probability of measuring it. These operations are applied repeatedly after preparing the initial superposition.
+\reportfigure{0.98}{grover_workflow.png}{Conceptual workflow of Grover search. The oracle and diffuser form one iteration.}
+\subsection{Oracle}
+The oracle recognizes the marked state and reverses its amplitude's sign. For example, if the target is 101, only the phase of that state is flipped by the ideal oracle. The probability of measuring the target does not change immediately because the squared magnitude remains the same. The oracle provides the phase difference required for the next operation.
+\subsection{Diffuser}
+The diffuser uses quantum interference to reflect amplitudes about their average. After the oracle has marked the correct state, the diffuser can increase the amplitude of that state while reducing the amplitudes of the others during the initial amplification region. This operation is independent of which state is marked.
+\subsection{Grover iteration}
+One execution of the oracle followed by the diffuser is called one Grover iteration. The initial Hadamard operations and final measurement are not counted as part of an iteration. Repeating the iteration increases the target probability initially, but too many repetitions can rotate the quantum state past the target direction and reduce the probability again.
+
+For a search space containing $N$ candidates and one marked state, the ideal first-peak iteration count is approximately $\pi\sqrt{N}/4$. The optimal iteration count in this activity is defined as the count that provides the highest success probability among the values tested for a particular circuit and noise condition.
+\clearpage
+\subsection{Example: three-qubit Grover search}
+Consider three qubits with the target state 101. Initially, Hadamard gates prepare all eight states with equal probability. The oracle changes the sign of the target amplitude, and the diffuser uses this phase difference to amplify the target. The table shows how the probability changes as the oracle and diffuser are repeated in the ideal simulation.
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Iterations & Success probability (\%) & Observation\\\midrule
+0 & 12.50 & Equal superposition\\
+1 & 78.13 & Initial amplification\\
+2 & 94.53 & Highest tested probability\\
+3 & 33.01 & Mathematical over-rotation\\
+4 & 1.22 & Further decrease\\\bottomrule
+\end{tabular}
+\captionof{table}{Ideal three-qubit probability from the experimental sweep.}
+\end{center}
+\reportfigure{0.95}{three_qubit_curves.png}{Actual three-qubit probability curves for the ideal, depolarising and coherent cases.}
+The ideal curve reaches its maximum at iteration two, so two is the optimal iteration count for the tested range. When the depolarising parameter is set to 0.05, the maximum occurs at iteration one instead. The coherent error produces a different curve. These three curves demonstrate that the best number of repetitions is not determined solely by the number of qubits when the circuit is noisy.
+
+The decrease after the ideal maximum is caused by mathematical over-rotation and occurs even in a perfect circuit. Quantum noise is a separate effect arising from imperfect operations. Distinguishing these two effects is essential for interpreting the results of this activity.
+\clearpage
+\section{Quantum Noise}
+Quantum noise refers to unwanted disturbances or imperfections that cause a quantum operation to behave differently from its intended operation. Quantum gates are implemented through physical control mechanisms, and their accuracy can be influenced by environmental interaction, calibration errors and unintended coupling between qubits.
+
+For example, a gate that is intended to rotate a state by a particular angle may perform a slightly different rotation. Alternatively, a random disturbance can reduce the reliability of the information stored in the system. Both effects may change the probability of obtaining the correct answer at the end of a quantum algorithm.
+\reportfigure{0.98}{noise_concept.png}{Conceptual illustration of random disturbance and systematic rotation error. The arrows are illustrative and are not experimental data.}
+\subsection{Depolarising noise}
+Depolarising noise is a model of random disturbance that mixes quantum information. As the strength increases, the affected state becomes less distinguishable from a mixed state. This usually reduces the usefulness of the interference required by Grover's algorithm. The model is controlled using a parameter denoted by $p$.
+
+In this activity, a two-qubit depolarising channel is applied after every CX gate inside the oracle. A value of $p=0.001$, for example, corresponds to a channel parameter of 0.1\%. It is not a direct statement that 0.1\% of complete search attempts fail. The final probability depends on the entire circuit and the accumulated effects of the channel.
+\subsection{Coherent noise}
+Coherent noise represents a systematic error in the intended quantum operation. A familiar example is an extra rotation caused by imperfect gate calibration. Unlike depolarising noise, the error in the selected model is a deterministic unitary operation. It may accumulate or interact with other operations in more complicated ways.
+
+The implementation adds a controlled X-axis rotation after every oracle CX gate. The strength is specified as an angle in degrees. Coherent errors may shift the position of a probability peak, reduce its height, or in specific cases improve the probability at a tested iteration. This is why the two noise models are examined separately.
+\clearpage
+\section{System Requirements and Experimental Setup}
+\subsection{Software and execution environment}
+The implementation was developed using Python in Google Colab. Qiskit provides the tools to construct quantum circuits, while Qiskit Aer simulates the evolution of those circuits on classical hardware. The project does not require access to a physical quantum computer.
+\begin{center}
+\begin{tabular}{p{3.3cm}p{9.1cm}}
+\toprule
+Software & Purpose\\\midrule
+Python & Programming language for implementation and data analysis.\\
+Qiskit & Quantum circuit creation, gate synthesis and transpilation.\\
+Qiskit Aer & Ideal and noisy quantum circuit simulation.\\
+NumPy and Pandas & Numerical calculations and storage of experimental records.\\
+Matplotlib and Seaborn & Generation of graphs and heatmaps.\\
+SciPy & Statistical analysis and mathematical curve fitting.\\
+Optuna & Iteration-count optimization.\\
+Google Colab & Cloud execution with CPU and GPU resources.\\\bottomrule
+\end{tabular}
+\captionof{table}{Software used in the implementation.}
+\end{center}
+\subsection{Hardware and simulation methods}
+The ideal and coherent noise cases are simulated using the statevector method. The statevector stores the quantum amplitudes of all basis states. Depolarising noise is simulated using a density matrix because it can represent mixed quantum states. The density matrix is much larger than a statevector as the number of qubits increases.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule Qubits & Statevector elements & Density matrix elements\\\midrule
+3 & 8 & 64\\6 & 64 & 4,096\\8 & 256 & 65,536\\10 & 1,024 & 1,048,576\\\bottomrule
+\end{tabular}
+\captionof{table}{Illustration of the storage growth of the two simulation methods.}
+\end{center}
+The larger depolarising simulations were accelerated using the Colab GPU. Smaller simulations and the statevector cases used the CPU. The experiment records the source device and simulation time for each scenario. The use of GPU acceleration improves the feasibility of the classical simulation, but does not establish a speed advantage for quantum hardware.
+\clearpage
+\section{Methodology}
+The methodology consists of constructing a controlled search problem, validating the ideal circuit, applying noise and recording results across a range of conditions. A fixed alternating-bit target is selected for each qubit size so that the correct answer is known for evaluation.
+\subsection{Experimental configuration}
+\begin{center}
+\begin{tabular}{p{4.1cm}p{8.3cm}}
+\toprule Parameter & Value\\\midrule
+Number of qubits & 3, 4, 5, 6, 7, 8, 9 and 10\\
+Target states & One alternating-bit string per size, e.g., 101 for three qubits\\
+Depolarising strengths & 0.001, 0.003, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2\\
+Coherent angles & 0.25, 0.5, 1, 2, 5, 10 and 20 degrees\\
+Ideal case & No noise\\
+Iteration range & Zero to twice the ideal first-peak count\\
+Noise placement & After every CX gate inside the oracle\\
+Statistical measurements & 4,096 virtual shots per probability record\\
+Optimization & 256 virtual shots per trial; 4,096 validation shots; ten repeats\\\bottomrule
+\end{tabular}
+\captionof{table}{Configuration used in the completed experiment.}
+\end{center}
+\subsection{Procedure}
+\begin{enumerate}
+\item Create the oracle and diffuser for each qubit size. Use a no-auxiliary-qubit MCX synthesis and transpile the circuits to U and CX gates.
+\item Count the elementary two-qubit gates in the oracle and diffuser before introducing noise.
+\item Run the ideal circuit and compare the probabilities with the mathematical reference. This checks the circuit implementation before studying imperfect conditions.
+\item Apply the selected noise model to each oracle CX gate and record the target probability after every Grover iteration.
+\item Store the records in CSV files and save checkpoints to avoid repeating completed scenarios if execution is interrupted.
+\item Calculate the maximum probability, optimal iteration count and minimum expected search cost. Compare the results against classical baselines.
+\item Perform finite-shot analysis, fit approximate decay curves and compare Optuna with grid search. Generate graphs and heatmaps to summarize the observations.
+\end{enumerate}
+The experiment changes one noise model and strength at a time. State preparation, the diffuser, final measurement and verification are ideal in the selected configuration. This isolates the effect of the specified oracle errors.
+\clearpage
+\section{Algorithm and Implementation}
+\subsection{Circuit construction}
+The oracle is built by applying X gates to the zero positions of the marked state, performing a multi-controlled phase flip, and undoing the X gates. The diffuser uses Hadamard and X gates around a similar phase flip. The multi-controlled operations are synthesized and transpiled into elementary U and CX gates before noise is introduced.
+
+The notebook's main circuit-building function is shown below. The supporting functions for noise insertion and compiled circuit blocks are defined in the complete Colab implementation.
+\begin{lstlisting}[caption={Core Grover circuit construction (notebook extract)}]
+def make_grover(n, target, k, kind='ideal', strength=0,
+                measure=False):
+    qc = QuantumCircuit(n, n) if measure else QuantumCircuit(n)
+    qc.h(range(n))
+    oracle = oracle_with_noise(n, target, kind, strength)
+    _, diffuser = compiled_blocks(n, target)
+    for _ in range(k):
+        qc.compose(oracle, inplace=True)
+        qc.compose(diffuser, inplace=True)
+    if measure:
+        qc.measure(range(n), range(n))
+    return qc
+\end{lstlisting}
+\subsection{Noise injection}
+The noise model is inserted explicitly after each oracle CX operation. A depolarising channel is created using Qiskit Aer's built-in error function, while a controlled rotation represents the coherent error. The actual notebook converts these errors into circuit instructions \cite{aer}.
+\begin{lstlisting}[caption={Selected lines from the noise injection function}]
+# Depolarising noise instruction
+error = depolarizing_error(float(strength), 2)
+noise_instruction = error.to_instruction()
+
+# For each elementary oracle gate (inside a loop)
+qc.append(inst.operation, indices)
+if inst.operation.name == 'cx':
+    qc.append(noise_instruction, indices)
+\end{lstlisting}
+This approach ensures that the noise is applied to the intended operations without affecting the diffuser. The code changes the simulation of the gates, not the basic logical structure of Grover's algorithm.
+\clearpage
+\subsection{Testing Grover from three to ten qubits}
+The following short extract summarizes the main experimental loop. It is intended to explain the implementation rather than replace the complete notebook. The supporting functions and noise-level lists are defined in the original notebook.
+\begin{lstlisting}[caption={Simplified experiment sweep for all qubit sizes}]
+scenarios = [('ideal', 0.0)]
+scenarios += [('depolarizing', p) for p in DEPOL_LEVELS]
+scenarios += [('coherent', a) for a in COHERENT_LEVELS]
+
+for n in range(3, 11):
+    target = marked_state(n)
+    for kind, strength in scenarios:
+        p = exact_curve(n, target, kind, strength)
+        best_k = int(np.argmax(p))
+        print(n, kind, strength, best_k, p[best_k])
+\end{lstlisting}
+The outer loop selects each of the eight qubit sizes. The inner loop selects one of the sixteen experimental conditions for that size. The \texttt{exact\_curve()} function records the success probability after each iteration using Aer probability snapshots. These snapshots are simulator instructions and do not represent physical measurements that collapse the quantum state. The full notebook stores every probability and not only the highest value.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule Qubits & Search states & Ideal iterations & Tested iterations\\\midrule
+3&8&2&0--4\\4&16&3&0--6\\5&32&4&0--8\\6&64&6&0--12\\7&128&8&0--16\\8&256&12&0--24\\9&512&17&0--34\\10&1,024&25&0--50\\\bottomrule
+\end{tabular}
+\captionof{table}{Iteration ranges in the full experiment.}
+\end{center}
+The complete sweep produces 128 scenarios, comprising 8 ideal, 64 depolarising and 56 coherent conditions. Across all iteration counts, the final dataset contains 2,592 exact probability records. The results are saved as CSV files and used in the remaining analysis.
+\clearpage
+\section{Results and Analysis}
+All experimental figures and tables in this section are based on the exported CSV files from the completed Colab experiment. The graphs are regenerated using the included figure-generation script; the conceptual diagrams in earlier sections are separately identified as illustrations.
+\subsection{Validation of ideal Grover search}
+Before introducing errors, ideal simulation probabilities were compared with the theoretical Grover probability across the complete tested iteration range. The maximum absolute difference for all eight sizes was approximately $2.76\times10^{-13}$. Such small differences are consistent with numerical precision, indicating that the implemented ideal circuits agree with the expected mathematics.
+\subsection{Gate complexity}
+\reportfigure{0.92}{gate_counts.png}{Number of CX gates in the oracle and the complete Grover iteration, based on the actual decomposition.}
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule Qubits & Oracle CX & Diffuser CX & Total CX\\\midrule
+3&10&10&20\\4&32&32&64\\5&52&52&104\\6&96&96&192\\7&136&136&272\\8&192&192&384\\9&264&264&528\\10&344&344&688\\\bottomrule
+\end{tabular}
+\captionof{table}{Recorded two-qubit gate counts per iteration.}
+\end{center}
+The number of oracle CX gates increases considerably with the number of qubits under the selected decomposition. At the ideal iteration count, the three-qubit oracle is used for 20 CX operations, whereas the ten-qubit oracle is used for 8,600 CX operations. Consequently, larger circuits contain many more locations at which the selected noise can act.
+\clearpage
+\subsection{Effect of depolarising noise on success probability}
+The depolarising noise experiment evaluates how random errors change the maximum probability of finding the marked state. To examine the effect of circuit size, the noise parameter is kept fixed at 0.001 (0.1\%) while the number of qubits is increased.
+\reportfigure{0.96}{fixed_noise_scaling.png}{Actual maximum success probability for each qubit size at the same depolarising parameter of 0.1\%.}
+\begin{center}
+\begin{tabular}{rr|rr}
+\toprule Qubits & Maximum success (\%) & Qubits & Maximum success (\%)\\\midrule
+3&93.07&7&43.06\\4&88.97&8&21.50\\5&84.35&9&8.26\\6&64.70&10&2.84\\\bottomrule
+\end{tabular}
+\captionof{table}{Maximum success probabilities at $p=0.001$.}
+\end{center}
+\textbf{Observation:} The maximum probability is relatively high for smaller circuits, but falls significantly as the search-space size increases. At ten qubits the best success probability is only 2.84\%, even though the per-channel parameter has not changed.
+
+This behaviour is associated with the increased gate count and the longer sequence of operations needed by the larger Grover circuit. Errors can accumulate as the state passes through many oracle CX gates. The experiment demonstrates that a noise parameter that appears small for a short circuit can have a substantial effect on a larger one.
+
+The reported percentages are maximum probabilities among the tested iteration counts, not the probabilities at a fixed common iteration. The result is specific to the chosen target states, decomposition and noise placement.
+\clearpage
+\subsection{Optimal iteration count under noise}
+An iteration count is optimal for maximum success probability if no other tested count produces a higher probability for the same circuit and noise condition. The optimum is identified by comparing the exact Aer probabilities for every tested iteration.
+\reportfigure{0.94}{optimal_iteration_heatmap.png}{Optimal iteration counts for three to ten qubits across the eight tested depolarising strengths.}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Depolarising parameter & Best iterations & Maximum success (\%)\\\midrule
+0 & 25 & 99.95\\
+0.001 (0.1\%) & 6 & 2.84\\
+0.003 (0.3\%) & 2 & 0.49\\
+0.005 (0.5\%) & 1 & 0.27\\
+0.01 (1\%) & 1 & 0.14\\\bottomrule
+\end{tabular}
+\captionof{table}{Ten-qubit optimal iteration counts and probabilities.}
+\end{center}
+For ten qubits, the optimal count falls from 25 in the ideal case to six at a noise parameter of 0.1\%. This represents a 76\% reduction in the best number of iterations. At a parameter of 0.5\%, the best count becomes one.
+
+Six noisy iterations do not achieve the same result as 25 ideal iterations. They merely produce the highest probability among the iteration counts tested at that noise strength. At larger noise strengths, the maximum probability can be close to the probability of choosing a state randomly. This is an important distinction between finding an optimal stopping point and obtaining a practically useful success probability.
+\clearpage
+\subsection{Effect of coherent noise}
+The coherent noise experiments introduce a systematic controlled rotation rather than a random mixing channel. As a result, the probability curves can change in a less predictable manner. Small errors may move the state closer to the marked state at a particular iteration, while larger errors can reduce the success probability.
+\reportfigure{0.94}{coherent_three.png}{Actual maximum success probabilities for three qubits at the tested coherent rotation angles. The vertical scale is 55--102\% to make changes visible.}
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule Angle (degrees)&Maximum success (\%)&Angle (degrees)&Maximum success (\%)\\\midrule
+0&94.53&2&96.06\\0.25&94.76&5&96.82\\0.5&94.98&10&92.91\\1&95.39&20&64.99\\\bottomrule
+\end{tabular}
+\captionof{table}{Three-qubit coherent noise results.}
+\end{center}
+\textbf{Observation:} At five degrees, the maximum probability is approximately 96.82\%, compared with 94.53\% in the ideal three-qubit case. At twenty degrees it decreases to 64.99\%.
+
+The ideal algorithm applies discrete rotations, and the best integer iteration does not always reach the target perfectly. A systematic error can sometimes change the evolution so that the measured probability becomes higher for a particular circuit. This does not mean coherent noise is generally beneficial. Larger errors and other circuit sizes can produce very different results.
+
+The difference between the two models illustrates why it is useful to study them separately instead of assuming that every form of noise causes the same type of decay.
+\clearpage
+\section{Classical Search Comparison and Break-Even Analysis}
+\subsection{Expected query cost}
+Classical random search with replacement can select a previously checked candidate again. If one of $N$ states is correct, it requires $N$ queries on average. Classical search without replacement checks previously untested candidates, requiring $(N+1)/2$ queries on average.
+
+Grover search is probabilistic and may have to be repeated if the measured result is incorrect. Each attempt requires $k$ oracle calls and one additional ideal verification call. Assuming independent attempts with the same success probability $P(k)$, the expected quantum cost is
+\[ C_Q=\frac{k+1}{P(k)}. \]
+The minimum expected cost is calculated over the tested iteration counts. The quantum search is considered advantageous if its expected cost is smaller than the selected classical baseline.
+\reportfigure{0.94}{break_even_ten.png}{Ten-qubit minimum expected quantum oracle calls compared with the two classical baselines. The horizontal axis shows the tested noise levels as categorical steps.}
+\begin{center}
+\begin{tabular}{lrl}
+\toprule Depolarising parameter & Minimum quantum calls & Beats no replacement?\\\midrule
+0 &22.68&Yes\\0.1\%&199.28&Yes\\0.3\%&490.08&Yes\\0.5\%&749.64&No\\1\%&1,024&No\\\bottomrule
+\end{tabular}
+\captionof{table}{Ten-qubit expected cost compared with the classical average of 512.5 queries without replacement.}
+\end{center}
+The advantage against classical search without replacement is lost between 0.3\% and 0.5\% depolarising noise. Against classical sampling with replacement, the loss of strict advantage is bracketed between 0.5\% and 1\%. These intervals are based on the sampled noise strengths and are not exact continuous thresholds.
+\clearpage
+\subsection{Probability-optimal and cost-optimal iteration counts}
+A search with a very high success probability is not necessarily the most efficient search. Performing additional iterations increases the number of oracle queries used in each attempt. A shorter search may therefore have a lower expected query cost, even when the probability of success in an individual attempt is smaller.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Metric & Probability-optimal & Cost-optimal\\\midrule
+Ideal ten-qubit iterations &25&18\\
+Success probability (\%) &99.95&83.79\\
+Expected oracle calls &26.01&22.68\\\midrule
+Ten qubits, $p=0.001$: iterations &6&3\\
+Success probability (\%) &2.84&2.01\\
+Expected oracle calls &246.82&199.28\\\bottomrule
+\end{tabular}
+\captionof{table}{Different optimal stopping points for two evaluation objectives.}
+\end{center}
+In the ideal ten-qubit case, the maximum probability is obtained at 25 iterations. However, the minimum expected search cost is obtained at 18 iterations. The same distinction occurs in the noisy case. Across the 128 scenarios, the two optimal counts differ in 114 scenarios. This demonstrates why both metrics should be considered when evaluating noisy search.
+\subsection{Overall comparison}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule Noise type & Scenarios & Beats replacement & Beats no replacement\\\midrule
+Ideal&8&8&8\\Depolarising&64&37&30\\Coherent&56&41&36\\\bottomrule
+\end{tabular}
+\captionof{table}{Number of scenarios with a strict expected query-count advantage.}
+\end{center}
+All ideal scenarios show an advantage over both classical baselines. However, this advantage is not retained in every noisy scenario. At strong depolarising noise, the minimum cost can occur at zero Grover iterations, which is equivalent to choosing a state from the initial uniform distribution and verifying it. In that situation, there is no strict advantage over classical random sampling with replacement.
+
+These comparisons are based on the number of oracle queries. They do not include the physical duration of gate operations, hardware communication overhead, or error-correction costs. Consequently, the experiment does not demonstrate a real-world quantum execution-time advantage.
+\clearpage
+\section{AI-Based Optimization Using Optuna}
+The optimum iteration count under noise is not generally known in advance. One way to find it is to test all possible counts. However, this approach can require a large number of measurements if success probabilities must be estimated from repeated circuit executions. The activity therefore investigates whether an adaptive optimization technique can select a useful iteration count using a smaller evaluation budget.
+\subsection{Optimization methods}
+Three methods are evaluated. Full grid search evaluates every iteration count in the specified range. Budget grid search evaluates a smaller set of approximately equally spaced counts. Optuna uses the Tree-structured Parzen Estimator (TPE), a Bayesian-style statistical optimization method that suggests parameter values based on previous observations \cite{optuna}.
+
+For ten qubits the search range contains 51 candidates. Full grid search evaluates all 51, while budget grid search and Optuna each receive 17 evaluations. Each evaluation uses 256 virtual measurement shots. The optimizer receives the sampled probability rather than the exact probability. After selection, another 4,096 independent virtual shots are used for validation. Each experiment is repeated ten times for every scenario.
+\begin{lstlisting}[caption={Simplified Optuna objective from the notebook}]
+sampler = optuna.samplers.TPESampler(seed=seed)
+study = optuna.create_study(direction='maximize',
+                            sampler=sampler)
+study.optimize(
+    lambda trial: evaluate(trial.suggest_int('k', 0, size-1)),
+    n_trials=budget
+)
+\end{lstlisting}
+The \texttt{evaluate()} function returns an estimated success probability obtained through binomial sampling from the previously calculated Aer probability table. The full notebook sets the startup-trial count, pools repeated candidates and independently validates the selected count.
+\subsection{Evaluation metrics}
+Search shots measure the number of virtual measurements spent in selecting a candidate. Regret measures the difference between the true maximum probability and the exact probability of the selected iteration count. Smaller regret indicates greater accuracy. The comparison uses the same evaluation budget for the two limited-budget methods, so the adaptive technique is evaluated fairly against a simple alternative.
+\clearpage
+\subsection{Optimization results}
+\reportfigure{1.0}{optimizer_comparison.png}{Average search shots and average regret from the actual optimization experiments. Lower regret indicates a better selected iteration count.}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule Method & Search shots & Total shots & Mean regret (pp)\\\midrule
+Full grid&5,184&9,280&0.27\\Budget grid&1,952&6,048&3.05\\Optuna TPE&1,952&6,048&6.07\\\bottomrule
+\end{tabular}
+\captionof{table}{Average optimization results over all scenarios and repetitions. Total shots include independent validation.}
+\end{center}
+Optuna and budget grid search both use approximately 62.35\% fewer search shots than exhaustive grid search. The smaller measurement budget, however, comes with a loss of accuracy. Full grid search achieves the lowest mean regret of 0.27 percentage points. Budget grid search achieves 3.05 percentage points, whereas Optuna achieves 6.07 percentage points.
+
+\textbf{Interpretation:} Optuna did not outperform the budget-matched grid search in average optimization accuracy. The problem has only one adjustable parameter, and the number of candidate values is relatively small. The limited evaluation budget and measurement randomness may also influence the optimizer's selections. These are possible explanations rather than independently established causes.
+
+The result is still useful because it identifies a trade-off between measurement cost and optimization accuracy. An adaptive method is not automatically superior to a simpler method. This comparison demonstrates the value of including a budget-matched baseline.
+
+The reported shot savings apply only to the virtual optimization experiment. The offline Aer probability sweep was already completed and is not included in these shot counts. No reduction in the overall physical quantum runtime is claimed.
+\clearpage
+\section{Statistical Analysis and Curve Fitting}
+\subsection{Finite-shot estimates}
+The simulator calculates exact target probabilities under the selected models. In a measured experiment, however, the probability is estimated from a finite number of observations. The notebook generates virtual measurement counts from the exact probabilities using binomial sampling. A Wilson confidence interval is calculated to represent the uncertainty associated with the finite number of measurements.
+
+This statistical uncertainty is different from physical quantum noise. Noise changes the underlying probability, while finite-shot sampling introduces variability in the estimate of that probability. Separating these two effects makes the analysis easier to interpret.
+\subsection{Curve fitting}
+Simple mathematical curves are fitted to the simulated probabilities to study how well the noisy behaviour can be described using a small number of parameters. For depolarising noise, the model uses exponential damping of the ideal probability curve. For coherent noise, an additional rotation-shift parameter is included. Both are approximate descriptions of the observed curves rather than exact models of every elementary gate.
+\reportfigure{1.0}{fit_examples.png}{Examples of fitted curves and actual Aer data for eight qubits. The two panels use different noise models and strengths.}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Metric & Depolarising & Coherent\\\midrule
+Completed fits&64/64&56/56\\Median RMSE&0.000496&0.006531\\\bottomrule
+\end{tabular}
+\captionof{table}{Curve-fitting results. Lower RMSE represents smaller prediction error.}
+\end{center}
+The selected exponential decay model describes the depolarising results more accurately overall. The coherent results are harder to approximate because systematic rotations may produce more complex changes in the probability curve. These findings are descriptive of the tested models and conditions.
+\clearpage
+\section{Conclusion and Future Scope}
+This activity successfully implemented Grover's search algorithm for three to ten qubits and evaluated its performance under depolarising and coherent oracle noise. The ideal circuit was validated against theoretical probabilities before the noisy experiments were performed. A total of 128 scenarios and 2,592 probability records were obtained.
+
+The results show that the best iteration count depends on the noise condition as well as the number of qubits. For ten qubits, a depolarising parameter of 0.1\% reduces the probability-optimal iteration count from 25 to six and the maximum success probability from 99.95\% to 2.84\%. Under the same noise model, the expected query-count advantage over classical search without replacement is lost between 0.3\% and 0.5\%.
+
+Coherent noise produces different behaviour, including an increase in the maximum probability for certain small-circuit configurations. The probability-optimal and minimum-cost iteration counts also differ in many cases. The Optuna comparison shows that reducing the number of measurements may reduce optimization accuracy, and that the simpler budget grid method performs better in mean regret under the tested configuration.
+\subsection{Limitations and future scope}
+The experiments use one marked state for each qubit size, a fixed MCX decomposition and two specified oracle noise models. Errors in state preparation, diffuser gates, idle periods, measurements and verification are not included. The results are simulation-based and apply to the chosen conditions. They are not a claim of physical quantum hardware advantage.
+
+Future work may examine additional target states, alternative decompositions, hardware-inspired noise models and finer noise-level intervals near the break-even points. The optimization study could also be extended to different evaluation budgets and methods. These extensions would help assess whether the observed behaviour remains consistent under broader experimental conditions.
+\subsection{AI assistance declaration}
+ChatGPT assisted with implementation scaffolding, explanation, visualization and report drafting. The numerical results and experimental graphs are derived from the completed Colab simulation exports. The authors should review the source code and report, understand the implementation, and retain AI-assistance logs as required by the activity.
+\clearpage
+\begingroup
+\small
+\setstretch{1.0}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\addcontentsline{toc}{section}{References}
+\bibitem{grover} L. K. Grover, ``A fast quantum mechanical algorithm for database search,'' STOC, 1996. \href{https://doi.org/10.1145/237814.237866}{DOI: 10.1145/237814.237866}.
+\bibitem{boyer} M. Boyer et al., ``Tight bounds on quantum searching,'' Fortschritte der Physik, 1998. \href{https://arxiv.org/abs/quant-ph/9605034}{arXiv:quant-ph/9605034}.
+\bibitem{amplification} G. Brassard et al., ``Quantum amplitude amplification and estimation,'' Contemporary Mathematics, 2002. \href{https://doi.org/10.1090/conm/305/05215}{DOI: 10.1090/conm/305/05215}.
+\bibitem{zalka} C. Zalka, ``Grover's quantum searching algorithm is optimal,'' Physical Review A, 1999. \href{https://doi.org/10.1103/PhysRevA.60.2746}{DOI: 10.1103/PhysRevA.60.2746}.
+\bibitem{regev} O. Regev and L. Schiff, ``Impossibility of a quantum speed-up with a faulty oracle,'' 2008. \href{https://doi.org/10.1007/978-3-540-70575-8_63}{DOI: 10.1007/978-3-540-70575-8\_63}.
+\bibitem{shenvi} N. Shenvi, K. R. Brown and K. B. Whaley, ``Effects of a random noisy oracle on search algorithm complexity,'' Physical Review A, 2003. \href{https://doi.org/10.1103/PhysRevA.68.052313}{DOI: 10.1103/PhysRevA.68.052313}.
+\bibitem{aer} Qiskit Aer, \href{https://qiskit.github.io/qiskit-aer/apidocs/aer_noise.html}{Noise model documentation}.
+\bibitem{optuna} Optuna, \href{https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html}{TPE sampler documentation}.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,37 @@
+n,noise,baseline,lower,upper,status
+3,depolarizing,replacement,0.1,0.2,lost
+3,depolarizing,no_replacement,0.05,0.1,lost
+3,coherent,replacement,,,no crossing on tested grid
+3,coherent,no_replacement,,,no crossing on tested grid
+4,depolarizing,replacement,0.05,0.1,lost
+4,depolarizing,no_replacement,0.02,0.05,lost
+4,coherent,replacement,10.0,20.0,lost
+4,coherent,no_replacement,10.0,20.0,lost
+5,depolarizing,replacement,0.02,0.05,lost
+5,depolarizing,no_replacement,0.02,0.05,lost
+5,coherent,replacement,5.0,10.0,lost
+5,coherent,no_replacement,5.0,10.0,lost
+6,depolarizing,replacement,0.02,0.05,lost
+6,depolarizing,no_replacement,0.01,0.02,lost
+6,coherent,replacement,5.0,10.0,lost
+6,coherent,replacement,10.0,20.0,regained
+6,coherent,no_replacement,2.0,5.0,lost
+7,depolarizing,replacement,0.01,0.02,lost
+7,depolarizing,no_replacement,0.005,0.01,lost
+7,coherent,replacement,2.0,5.0,lost
+7,coherent,replacement,10.0,20.0,regained
+7,coherent,no_replacement,2.0,5.0,lost
+8,depolarizing,replacement,0.01,0.02,lost
+8,depolarizing,no_replacement,0.005,0.01,lost
+8,coherent,replacement,2.0,5.0,lost
+8,coherent,no_replacement,2.0,5.0,lost
+9,depolarizing,replacement,0.005,0.01,lost
+9,depolarizing,no_replacement,0.003,0.005,lost
+9,coherent,replacement,2.0,5.0,lost
+9,coherent,no_replacement,1.0,2.0,lost
+10,depolarizing,replacement,0.005,0.01,lost
+10,depolarizing,no_replacement,0.003,0.005,lost
+10,coherent,replacement,1.0,2.0,lost
+10,coherent,replacement,2.0,5.0,regained
+10,coherent,replacement,5.0,10.0,lost
+10,coherent,no_replacement,1.0,2.0,lost
