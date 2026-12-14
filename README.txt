@@ -1,10 +1,5 @@
 P22 - Quantum Computing ABL Activity 2 (expanded report)
 
-Open main.tex in Overleaf (pdfLaTeX), or upload the ZIP as a new project.
-Compile twice to refresh the table of contents and references.
-The supplied SIT logo is logo.jpg. The faculty name is editable in the
-\facultyname command near the top of main.tex. Confirm the four student
-names and USNs from the original report before submitting.
 
 The report includes actual experimental figures regenerated from the CSV
 exports from P22_Research_Results.zip. The workflow and noise concept
